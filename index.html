@@ -52,9 +52,6 @@
     }
     #error code { padding: 2px 6px; }
     #error pre  { padding: 12px 16px; overflow-x: auto; }
-
-    /* CheerpJ tarafından oluşturulan Swing penceresi buraya mount olur */
-    #cj-display-container { display: none; }
 </style>
 </head>
 <body>
@@ -74,20 +71,20 @@
     <hr style="border-color:#5a2020;margin:20px 0;">
     <h3>Nasıl düzeltilir?</h3>
     <ol>
-        <li><code>beyblade.jar</code> dosyasının <strong>index.html ile aynı klasörde</strong> olduğundan emin ol.</li>
-        <li>JAR'ı şu komutlarla oluştur:
-<pre><code>javac -encoding UTF-8 Main.java
-jar cfe beyblade.jar Main *.class</code></pre>
-        </li>
-        <li>JAR'ı GitHub'a push et, GitHub Pages'i aktifleştir:
-            <em>Settings → Pages → Source: Deploy from branch → main → /(root)</em>
-        </li>
+        <li><code>visual_programming_donem_sonu_projesi.jar</code> dosyasının
+            <strong>index.html ile aynı klasörde</strong> olduğundan emin ol.</li>
+        <li>Dosya adının <strong>tam olarak</strong>
+            <code>visual_programming_donem_sonu_projesi.jar</code> olduğunu kontrol et
+            (küçük harf, alt çizgi).</li>
+        <li>GitHub Pages aktif mi? <em>Settings → Pages → Source: Deploy from branch → main → /(root)</em></li>
+        <li>Tarayıcı önbelleğini temizle: <kbd>Ctrl</kbd>+<kbd>F5</kbd> veya gizli pencerede aç.</li>
     </ol>
 </div>
 
 <!-- CheerpJ 3.0 runtime -->
 <script src="https://cjrtnc.leaningtech.com/3.0/crunner.js"></script>
 <script>
+    const JAR_NAME   = "visual_programming_donem_sonu_projesi.jar";
     const loadingEl  = document.getElementById('loading');
     const errorEl    = document.getElementById('error');
     const errorMsgEl = document.getElementById('error-msg');
@@ -102,17 +99,17 @@ jar cfe beyblade.jar Main *.class</code></pre>
 
     (async function () {
         try {
-            // 1) JAR gerçekten var mı?
+            // 1) JAR gerçekten var mı? (önbelleği atla)
             try {
-                const head = await fetch('beyblade.jar', { method: 'HEAD' });
+                const head = await fetch(JAR_NAME + "?t=" + Date.now(), { method: 'HEAD' });
                 if (!head.ok) {
-                    showError("beyblade.jar bulunamadı (HTTP " + head.status + "). " +
+                    showError(JAR_NAME + " bulunamadı (HTTP " + head.status + "). " +
                               "index.html ile aynı klasörde olduğundan emin ol.");
                     return;
                 }
             } catch (fetchErr) {
-                showError("beyblade.jar kontrol edilemedi: " + fetchErr.message);
-                return;
+                // HEAD başarısız olsa bile devam et — CheerpJ yine de denesin
+                console.warn("HEAD kontrolü başarısız, yine de deniyorum:", fetchErr.message);
             }
 
             // 2) CheerpJ runtime'ı başlat
@@ -126,7 +123,7 @@ jar cfe beyblade.jar Main *.class</code></pre>
 
             // 3) JAR'ı çalıştır
             statusEl.textContent = "Beyblade Turnuvası başlatılıyor...";
-            await cheerpjRunJar("/app/beyblade.jar");
+            await cheerpjRunJar("/app/" + JAR_NAME);
 
             // Pencere kapatıldığında buraya düşer
             loadingEl.innerHTML =
