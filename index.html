@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beyblade Turnuvası</title>
+    <style>
+        body {
+            margin: 0;
+            background: #1a1a1e;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #ffc864;
+            font-family: Arial, sans-serif;
+        }
+        #status {
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        #applet {
+            width: 900px;
+            height: 700px;
+            border: 3px solid #ffc864;
+            border-radius: 8px;
+            background: #000;
+            position: relative;
+        }
+        #downloadBtn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            background: #ffc864;
+            color: #1a1a1e;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: none; /* Oyun açılınca görünür */
+        }
+        #downloadBtn:hover {
+            background: #ffd98a;
+        }
+    </style>
+    <script src="https://cjrtnc.leaningtech.com/4.2/loader.js"></script>
+</head>
+<body>
+    <div id="status">Oyun yükleniyor, lütfen bekleyin...</div>
+    <div id="applet"></div>
+    <button id="downloadBtn" onclick="indirCSV()">📥 Skorları İndir (scores.csv)</button>
+
+    <script>
+        (async function() {
+            const statusEl = document.getElementById('status');
+            try {
+                await cheerpjInit({ version: 17 });
+                cheerpjCreateDisplay(900, 700, document.getElementById('applet'));
+                statusEl.textContent = "Oyun başlatılıyor...";
+                await cheerpjRunJar("/app/beyblade-game/visual_son_proje.jar");
+                
+                statusEl.style.display = "none";
+                document.getElementById('downloadBtn').style.display = "inline-block";
+            } catch (err) {
+                console.error(err);
+                statusEl.style.color = "#ff6b6b";
+                statusEl.textContent = "Hata oluştu: " + err.message;
+            }
+        })();
+
+        async function indirCSV() {
+            try {
+                // CheerpJ sanal dosya sisteminden scores.csv dosyasını oku
+                const blob = await cjFileBlob("/files/scores.csv");
+                if (!blob) {
+                    alert("Henüz kaydedilmiş bir skor bulunamadı!");
+                    return;
+                }
+                
+                // Tarayıcıda dosya indirme işlemini tetikle
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "scores.csv";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                console.error(e);
+                alert("Skor dosyası okunamadı. Önce oyun oynayıp skor kaydedildiğinden emin ol.");
+            }
+        }
+    </script>
+</body>
+</html>
