@@ -70,7 +70,7 @@
         
         // GitHub Pages'te hem ana dizinde hem alt klasörde çalışması için otomatik yol algılama:
         const repoPath = window.location.pathname.replace(/\/index\.html$/, "").replace(/\/$/, "");
-        await cheerpjRunJar(`/app${repoPath}/new_beyblade.jar`);
+        await cheerpjRunJar("/app/beyblade-tournament/new_beyblade.jar");
       } catch (err) {
         document.getElementById("loading-text").textContent = "Yüklenirken bir hata oluştu. Aşağıdaki butondan indirerek çalıştırabilirsiniz.";
         console.error(err);
