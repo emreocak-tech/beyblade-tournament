@@ -1,97 +1,145 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beyblade Turnuvası</title>
-    <style>
-        body {
-            margin: 0;
-            background: #1a1a1e;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            color: #ffc864;
-            font-family: Arial, sans-serif;
-        }
-        #status {
-            margin-bottom: 12px;
-            font-size: 16px;
-        }
-        #applet {
-            width: 900px;
-            height: 700px;
-            border: 3px solid #ffc864;
-            border-radius: 8px;
-            background: #000;
-            position: relative;
-        }
-        #downloadBtn {
-            margin-top: 15px;
-            padding: 10px 20px;
-            font-size: 16px;
-            font-weight: bold;
-            background: #ffc864;
-            color: #1a1a1e;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            display: none; /* Oyun açılınca görünür */
-        }
-        #downloadBtn:hover {
-            background: #ffd98a;
-        }
-    </style>
-    <script src="https://cjrtnc.leaningtech.com/4.2/loader.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beyblade Turnuvası</title>
+<style>
+    * { box-sizing: border-box; }
+    html, body {
+        margin: 0; padding: 0;
+        width: 100%; height: 100%;
+        background: #14141e;
+        color: #ffc864;
+        font-family: Arial, Helvetica, sans-serif;
+        overflow: hidden;
+    }
+    #loading {
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        height: 100vh; text-align: center;
+        padding: 20px;
+    }
+    #loading h1 { font-size: 48px; margin: 0 0 12px; letter-spacing: 2px; }
+    #loading p  { font-size: 18px; color: #b4b4d2; margin: 6px 0; }
+    .spinner {
+        width: 60px; height: 60px;
+        border: 6px solid #333;
+        border-top-color: #ffc864;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 30px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #error {
+        display: none;
+        padding: 30px;
+        background: #3a1212;
+        border: 2px solid #ff6464;
+        border-radius: 8px;
+        margin: 40px auto;
+        max-width: 720px;
+        color: #eee;
+        line-height: 1.6;
+    }
+    #error h2 { color: #ff6464; margin-top: 0; }
+    #error code, #error pre {
+        background: #1a1a1a;
+        color: #ffc864;
+        border-radius: 4px;
+        font-family: Consolas, Monaco, monospace;
+    }
+    #error code { padding: 2px 6px; }
+    #error pre  { padding: 12px 16px; overflow-x: auto; }
+
+    /* CheerpJ tarafından oluşturulan Swing penceresi buraya mount olur */
+    #cj-display-container { display: none; }
+</style>
 </head>
 <body>
-    <div id="status">Oyun yükleniyor, lütfen bekleyin...</div>
-    <div id="applet"></div>
-    <button id="downloadBtn" onclick="indirCSV()">📥 Skorları İndir (scores.csv)</button>
 
-    <script>
-        (async function() {
-            const statusEl = document.getElementById('status');
-            try {
-                await cheerpjInit({ version: 17 });
-                cheerpjCreateDisplay(900, 700, document.getElementById('applet'));
-                statusEl.textContent = "Oyun başlatılıyor...";
-                await cheerpjRunJar("/app/beyblade-game/visual_son_proje.jar");
-                
-                statusEl.style.display = "none";
-                document.getElementById('downloadBtn').style.display = "inline-block";
-            } catch (err) {
-                console.error(err);
-                statusEl.style.color = "#ff6b6b";
-                statusEl.textContent = "Hata oluştu: " + err.message;
-            }
-        })();
+<div id="loading">
+    <div class="spinner"></div>
+    <h1>BEYBLADE TURNUVASI</h1>
+    <p id="status">CheerpJ hazırlanıyor...</p>
+    <p style="font-size:13px;color:#777;margin-top:20px;">
+        İlk yükleme 10–30 saniye sürebilir (Java runtime indiriliyor).
+    </p>
+</div>
 
-        async function indirCSV() {
+<div id="error">
+    <h2>⚠️ Bir hata oluştu</h2>
+    <p id="error-msg"></p>
+    <hr style="border-color:#5a2020;margin:20px 0;">
+    <h3>Nasıl düzeltilir?</h3>
+    <ol>
+        <li><code>beyblade.jar</code> dosyasının <strong>index.html ile aynı klasörde</strong> olduğundan emin ol.</li>
+        <li>JAR'ı şu komutlarla oluştur:
+<pre><code>javac -encoding UTF-8 Main.java
+jar cfe beyblade.jar Main *.class</code></pre>
+        </li>
+        <li>JAR'ı GitHub'a push et, GitHub Pages'i aktifleştir:
+            <em>Settings → Pages → Source: Deploy from branch → main → /(root)</em>
+        </li>
+    </ol>
+</div>
+
+<!-- CheerpJ 3.0 runtime -->
+<script src="https://cjrtnc.leaningtech.com/3.0/crunner.js"></script>
+<script>
+    const loadingEl  = document.getElementById('loading');
+    const errorEl    = document.getElementById('error');
+    const errorMsgEl = document.getElementById('error-msg');
+    const statusEl   = document.getElementById('status');
+
+    function showError(msg) {
+        loadingEl.style.display = 'none';
+        errorEl.style.display = 'block';
+        errorMsgEl.textContent = msg;
+        console.error('[Beyblade]', msg);
+    }
+
+    (async function () {
+        try {
+            // 1) JAR gerçekten var mı?
             try {
-                // CheerpJ sanal dosya sisteminden scores.csv dosyasını oku
-                const blob = await cjFileBlob("/files/scores.csv");
-                if (!blob) {
-                    alert("Henüz kaydedilmiş bir skor bulunamadı!");
+                const head = await fetch('beyblade.jar', { method: 'HEAD' });
+                if (!head.ok) {
+                    showError("beyblade.jar bulunamadı (HTTP " + head.status + "). " +
+                              "index.html ile aynı klasörde olduğundan emin ol.");
                     return;
                 }
-                
-                // Tarayıcıda dosya indirme işlemini tetikle
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "scores.csv";
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            } catch (e) {
-                console.error(e);
-                alert("Skor dosyası okunamadı. Önce oyun oynayıp skor kaydedildiğinden emin ol.");
+            } catch (fetchErr) {
+                showError("beyblade.jar kontrol edilemedi: " + fetchErr.message);
+                return;
             }
+
+            // 2) CheerpJ runtime'ı başlat
+            if (typeof cheerpjInit !== 'function') {
+                showError("CheerpJ yüklenemedi. İnternet bağlantını kontrol et " +
+                          "veya cjrtnc.leaningtech.com'a erişimin olduğundan emin ol.");
+                return;
+            }
+            statusEl.textContent = "Java runtime indiriliyor...";
+            await cheerpjInit({ status: "none" });
+
+            // 3) JAR'ı çalıştır
+            statusEl.textContent = "Beyblade Turnuvası başlatılıyor...";
+            await cheerpjRunJar("/app/beyblade.jar");
+
+            // Pencere kapatıldığında buraya düşer
+            loadingEl.innerHTML =
+                "<h1 style='color:#ffc864'>Görüşürüz!</h1>" +
+                "<p>Sayfayı yenileyerek tekrar oynayabilirsin.</p>";
+            loadingEl.style.display = 'flex';
+
+        } catch (e) {
+            console.error(e);
+            showError("Uygulama başlatılamadı: " +
+                      (e && e.message ? e.message : String(e)));
         }
-    </script>
+    })();
+</script>
 </body>
 </html>
