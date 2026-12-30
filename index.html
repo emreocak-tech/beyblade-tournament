@@ -71,18 +71,17 @@
     <hr style="border-color:#5a2020;margin:20px 0;">
     <h3>Nasıl düzeltilir?</h3>
     <ol>
-        <li><code>visual_programming_donem_sonu_projesi.jar</code> dosyasının
+        <li><code>new_beyblade.jar</code> dosyasının
             <strong>index.html ile aynı klasörde</strong> olduğundan emin ol.</li>
         <li>Dosya adının <strong>tam olarak</strong>
-            <code>visual_programming_donem_sonu_projesi.jar</code> olduğunu kontrol et
+            <code>new_beyblade.jar</code> olduğunu kontrol et
             (küçük harf, alt çizgi).</li>
         <li>GitHub Pages aktif mi? <em>Settings → Pages → Source: Deploy from branch → main → /(root)</em></li>
         <li>Tarayıcı önbelleğini temizle: <kbd>Ctrl</kbd>+<kbd>F5</kbd> veya gizli pencerede aç.</li>
     </ol>
 </div>
 
-<!-- CheerpJ 3.0 runtime -->
-<!-- 5.1'i silin, 4.2 veya 4.3 kullanın -->
+<!-- CheerpJ 4.2 runtime — DOĞRU yükleme betiği loader.js -->
 <script src="https://cjrtnc.leaningtech.com/4.2/loader.js"></script>
 <script>
     const JAR_NAME   = "new_beyblade.jar";
@@ -122,7 +121,7 @@
             statusEl.textContent = "Java runtime indiriliyor...";
             await cheerpjInit({ status: "none" });
 
-            // 3) JAR'ı çalıştır
+            // 3) JAR'ı çalıştır — /app/ öneki zorunlu
             statusEl.textContent = "Beyblade Turnuvası başlatılıyor...";
             await cheerpjRunJar("/app/" + JAR_NAME);
 
